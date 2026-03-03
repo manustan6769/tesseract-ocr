@@ -1,0 +1,23 @@
+# Add this service to your existing docker-compose.yml file
+
+tesseract-ocr:
+  build:
+    context: ./tesseract-ocr-service
+    dockerfile: Dockerfile
+  container_name: tesseract-ocr
+  ports:
+    - "5005:5005"
+  environment:
+    - PYTHONUNBUFFERED=1
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:5005/health"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 5s
+  networks:
+    - default  # Use your existing network name if different
+  labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.tesseract.rule=Host(`tesseract.localhost`)"
+    - "traefik.http.services.tesseract.loadbalancer.server.port=5005"
